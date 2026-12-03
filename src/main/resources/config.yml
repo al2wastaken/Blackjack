@@ -48,6 +48,13 @@ features:
   interactive-chat-buttons: true
   # Physical chair sitting system (right-click chairs to sit)
   chair-sitting: true
+  # Hide players who are not seated at the same table from seated players, so
+  # nobody can stand in front of the cards. Hidden players also leave the
+  # seated player's tab list until they are shown again.
+  hide-other-players: false
+  # Players need an empty main hand and off hand to sit at a table, and cannot
+  # take an item into either hand while seated.
+  require-empty-hands: false
   # Automatically remove inactive players from table so others can play
   auto-leave-inactivity: true
   # Automatically remove players who walk too far away from the table
@@ -56,6 +63,10 @@ features:
   stats-tracker: true
   # Check for plugin updates on GitHub
   version-checker: true
+
+# Used when features.hide-other-players is true
+hide-other-players:
+  radius: 32  # only players within this many blocks of the table are hidden
 
 # Betting Settings
 betting:
@@ -97,9 +108,23 @@ game:
   hit-soft-17: false  # Whether dealer hits on soft 17
   auto-leave-timeout-seconds: 30  # Time before inactive players are auto-removed when others are waiting
 
-# Card Display Settings (ItemDisplay cards on table)
+# Card Display Settings (cards on table)
 display:
   card:
+    # RESOURCEPACK: ItemDisplay cards drawn with the playing_cards resource pack.
+    # VANILLA: TextDisplay cards (white card, coloured rank and suit), no resource pack needed.
+    style: RESOURCEPACK
+    vanilla:
+      width: 0.28            # card size in blocks
+      height: 0.39
+      center-scale: 1.1      # size of the large suit in the card's centre
+      corner-scale: 0.35     # size of the rank and suit in the top-left and bottom-right corners
+      rotation-offset: 0.0   # extra rotation in degrees, e.g. 180 to turn every card around
+      face-color: "#FFFFFF"  # face-up card colour (#RRGGBB or #AARRGGBB)
+      back-color: "#A01E28"  # face-down card colour
+      red-suit-color: "&4"   # hearts and diamonds
+      black-suit-color: "&0" # spades and clubs
+      back-symbol: "&f&l✦"   # text drawn on face-down cards
     scale: 0.35
     spacing: 0.25
     player:

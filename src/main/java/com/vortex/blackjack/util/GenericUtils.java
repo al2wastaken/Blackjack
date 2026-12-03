@@ -24,6 +24,16 @@ public class GenericUtils {
      * Generic table action handler that reduces code duplication
      * for methods like hit, stand, doubledown, join, leave, start
      */
+    public static boolean isEmpty(org.bukkit.inventory.ItemStack item) {
+        return item == null || item.getType().isAir() || item.getAmount() <= 0;
+    }
+
+    /** Whether the player holds nothing in either their main or off hand. */
+    public static boolean hasEmptyHands(Player player) {
+        org.bukkit.inventory.PlayerInventory inventory = player.getInventory();
+        return isEmpty(inventory.getItemInMainHand()) && isEmpty(inventory.getItemInOffHand());
+    }
+
     public static boolean handleTableAction(Player player, TableManager tableManager, 
                                           ConfigManager configManager, String actionName, 
                                           Consumer<BlackjackTable> tableAction) {

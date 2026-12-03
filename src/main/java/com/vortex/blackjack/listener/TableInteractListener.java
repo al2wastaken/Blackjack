@@ -57,6 +57,10 @@ public class TableInteractListener implements Listener {
         }
 
         org.bukkit.event.block.Action action = event.getAction();
+        if (action != org.bukkit.event.block.Action.PHYSICAL && !handsAllowed(player)) {
+            event.setCancelled(true);
+            return;
+        }
         if (action == org.bukkit.event.block.Action.LEFT_CLICK_AIR || action == org.bukkit.event.block.Action.LEFT_CLICK_BLOCK) {
             event.setCancelled(true);
             table.hit(player);
@@ -77,7 +81,9 @@ public class TableInteractListener implements Listener {
         // Turn controls for seated player clicking table/chair
         BlackjackTable seatedTable = tableManager.getPlayerTable(player);
         if (seatedTable != null && seatedTable.isGameInProgress() && seatedTable.isPlayerTurn(player)) {
-            seatedTable.stand(player);
+            if (handsAllowed(player)) {
+                seatedTable.stand(player);
+            }
             return;
         }
 
@@ -233,7 +239,8 @@ public class TableInteractListener implements Listener {
             event.setCancelled(true);
             if (event.getDamager() instanceof Player player) {
                 BlackjackTable seatedTable = tableManager.getPlayerTable(player);
-                if (seatedTable != null && seatedTable.isGameInProgress() && seatedTable.isPlayerTurn(player)) {
+                if (seatedTable != null && seatedTable.isGameInProgress() && seatedTable.isPlayerTurn(player)
+                        && handsAllowed(player)) {
                     seatedTable.hit(player);
                 }
             }
@@ -269,6 +276,19 @@ public class TableInteractListener implements Listener {
                 }
             }, 1L);
         }
+    }
+
+    /**
+     * With features.require-empty-hands on, a player holding an item cannot use
+     * the turn controls: told why, and the click does nothing.
+     */
+    private boolean handsAllowed(Player player) {
+        if (!plugin.getConfigManager().isRequireEmptyHandsEnabled()
+                || com.vortex.blackjack.util.GenericUtils.hasEmptyHands(player)) {
+            return true;
+        }
+        player.sendMessage(plugin.getConfigManager().getMessage("empty-hands-required"));
+        return false;
     }
 
     private BlackjackTable findTableFromTags(Set<String> tags) {

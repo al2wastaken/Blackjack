@@ -65,6 +65,7 @@ public class BlackjackPlugin extends JavaPlugin implements Listener {
     // Version checker
     private VersionChecker versionChecker;
     private com.vortex.blackjack.listener.PacketEventsListener packetListener;
+    private com.vortex.blackjack.table.SeatedPlayerVisibility seatedPlayerVisibility;
     
     // Player data - thread-safe collections
     private final Map<Player, Integer> playerBets = new ConcurrentHashMap<>();
@@ -135,12 +136,16 @@ public class BlackjackPlugin extends JavaPlugin implements Listener {
         // Register events
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(new com.vortex.blackjack.listener.TableInteractListener(this, tableManager), this);
+        getServer().getPluginManager().registerEvents(new com.vortex.blackjack.listener.EmptyHandsListener(tableManager, configManager), this);
         
         // Register command prefix aliases: /blackjack and /bj
         commandManager.registerCommands();
         
         // Load tables from config
         tableManager.loadTablesFromConfig();
+
+        seatedPlayerVisibility = new com.vortex.blackjack.table.SeatedPlayerVisibility(this, tableManager, configManager);
+        seatedPlayerVisibility.start();
         
         // Start version checking if enabled
         if (configManager.isVersionCheckerEnabled()) {
@@ -161,6 +166,11 @@ public class BlackjackPlugin extends JavaPlugin implements Listener {
     
     @Override
     public void onDisable() {
+        if (seatedPlayerVisibility != null) {
+            seatedPlayerVisibility.stop();
+            seatedPlayerVisibility = null;
+        }
+
         if (packetListener != null) {
             com.github.retrooper.packetevents.PacketEvents.getAPI().getEventManager()
                     .unregisterListener(packetListener);
@@ -451,6 +461,10 @@ public class BlackjackPlugin extends JavaPlugin implements Listener {
     public void onPlayerQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
         
+        if (seatedPlayerVisibility != null) {
+            seatedPlayerVisibility.forget(player);
+        }
+
         // Remove from bet tracking
         lastBetTime.remove(player);
         playerPersistentBets.remove(player);

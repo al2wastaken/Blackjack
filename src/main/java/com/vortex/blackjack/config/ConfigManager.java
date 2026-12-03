@@ -210,6 +210,78 @@ public class ConfigManager {
     public double getDealerCardHeight() {
         return config.getDouble("display.card.dealer.height", 1.2);
     }
+
+    public com.vortex.blackjack.table.card.CardStyle getCardStyle() {
+        return com.vortex.blackjack.table.card.CardStyle.fromString(
+                config.getString("display.card.style"),
+                com.vortex.blackjack.table.card.CardStyle.RESOURCEPACK);
+    }
+
+    public double getVanillaCardWidth() {
+        return config.getDouble("display.card.vanilla.width", 0.28);
+    }
+
+    public double getVanillaCardHeight() {
+        return config.getDouble("display.card.vanilla.height", 0.39);
+    }
+
+    public double getVanillaCardCenterScale() {
+        return config.getDouble("display.card.vanilla.center-scale", 1.1);
+    }
+
+    public double getVanillaCardCornerScale() {
+        return config.getDouble("display.card.vanilla.corner-scale", 0.35);
+    }
+
+    public double getVanillaCardRotationOffset() {
+        return config.getDouble("display.card.vanilla.rotation-offset", 0.0);
+    }
+
+    public org.bukkit.Color getVanillaCardFaceColor() {
+        return parseHexColor(config.getString("display.card.vanilla.face-color"), org.bukkit.Color.WHITE);
+    }
+
+    public org.bukkit.Color getVanillaCardBackColor() {
+        return parseHexColor(config.getString("display.card.vanilla.back-color"), org.bukkit.Color.fromRGB(0xA01E28));
+    }
+
+    public String getVanillaCardRedColor() {
+        return config.getString("display.card.vanilla.red-suit-color", "&4");
+    }
+
+    public String getVanillaCardBlackColor() {
+        return config.getString("display.card.vanilla.black-suit-color", "&0");
+    }
+
+    public String getVanillaCardBackSymbol() {
+        return config.getString("display.card.vanilla.back-symbol", "&f&l✦");
+    }
+
+    /**
+     * Parses "#RRGGBB" or "#AARRGGBB" into an opaque (or given-alpha) colour.
+     */
+    private static org.bukkit.Color parseHexColor(String value, org.bukkit.Color fallback) {
+        if (value == null) {
+            return withAlpha(fallback);
+        }
+        String hex = value.trim().replace("#", "");
+        try {
+            long parsed = Long.parseLong(hex, 16);
+            if (hex.length() == 6) {
+                return org.bukkit.Color.fromARGB((int) (0xFF000000L | parsed));
+            }
+            if (hex.length() == 8) {
+                return org.bukkit.Color.fromARGB((int) parsed);
+            }
+        } catch (NumberFormatException ignored) {
+            // fall through
+        }
+        return withAlpha(fallback);
+    }
+
+    private static org.bukkit.Color withAlpha(org.bukkit.Color color) {
+        return org.bukkit.Color.fromARGB(255, color.getRed(), color.getGreen(), color.getBlue());
+    }
     
     /**
      * Safely get a Sound enum from a string name with fallback
@@ -479,6 +551,18 @@ public class ConfigManager {
 
     public boolean isChairSittingEnabled() {
         return isFeatureEnabled("chair-sitting", true);
+    }
+
+    public boolean isHideOtherPlayersEnabled() {
+        return isFeatureEnabled("hide-other-players", false);
+    }
+
+    public double getHideOtherPlayersRadius() {
+        return config.getDouble("hide-other-players.radius", 32.0);
+    }
+
+    public boolean isRequireEmptyHandsEnabled() {
+        return isFeatureEnabled("require-empty-hands", false);
     }
 
     public boolean isAutoLeaveInactivityEnabled() {

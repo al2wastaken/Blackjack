@@ -10,13 +10,16 @@ import com.vortex.blackjack.gui.BettingGUI;
 import com.vortex.blackjack.gui.SignGUI;
 import com.vortex.blackjack.model.Card;
 import com.vortex.blackjack.model.Deck;
+import com.vortex.blackjack.table.card.CardRenderer;
+import com.vortex.blackjack.table.card.CardStyle;
+import com.vortex.blackjack.table.card.ItemModelCardRenderer;
+import com.vortex.blackjack.table.card.TextCardRenderer;
 import com.vortex.blackjack.util.ChatUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.boss.BarColor;
@@ -24,11 +27,8 @@ import org.bukkit.boss.BarStyle;
 import org.bukkit.boss.BossBar;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Transformation;
@@ -53,12 +53,12 @@ import java.util.concurrent.ConcurrentHashMap;
 public class BlackjackTable {
     // The felt is a BlockDisplay beginning at Y=0.75 with 0.15 blocks of height
     // (TableSurfaceGeometry.felt), so its top is Y=0.90 relative to centerLoc.
-    // ItemDisplay card models need clear air above that surface to avoid being
+    // Card displays need clear air above that surface to avoid being
     // clipped by the felt or the wooden rim.
     private static final double CARD_SURFACE_Y_OFFSET = 1.00;
-    // Card displays are 0.35 blocks wide. Match that width exactly so cards
-    // touch edge-to-edge without a visible gap or model overlap.
-    private static final double PLAYER_CARD_SPACING = 0.30;
+    // Top of the felt relative to centerLoc (see TableSurfaceGeometry.felt).
+    private static final double FELT_TOP_Y = 0.90;
+    private static final CardRenderer ITEM_MODEL_RENDERER = new ItemModelCardRenderer();
     private final BlackjackPlugin plugin;
     private final TableManager tableManager;
     private final ConfigManager configManager;
@@ -101,8 +101,8 @@ public class BlackjackTable {
     private final Map<Player, Integer> roundBets = new ConcurrentHashMap<>();
 
     // Display entities
-    private final Map<Player, List<ItemDisplay>> playerCardDisplays = new ConcurrentHashMap<>();
-    private final List<ItemDisplay> dealerCardDisplays = new ArrayList<>();
+    private final Map<Player, List<Display>> playerCardDisplays = new ConcurrentHashMap<>();
+    private final List<Display> dealerCardDisplays = new ArrayList<>();
     private final Map<Player, TextDisplay> playerPrivateDisplays = new ConcurrentHashMap<>();
     private final Map<UUID, Long> lastMessageTime = new HashMap<>();
 
@@ -296,6 +296,12 @@ public class BlackjackTable {
                 player.sendMessage(configManager.getMessage("inside-vehicle"));
                 return false;
             }
+
+            if (configManager.isRequireEmptyHandsEnabled()
+                    && !com.vortex.blackjack.util.GenericUtils.hasEmptyHands(player)) {
+                player.sendMessage(configManager.getMessage("empty-hands-required"));
+                return false;
+            }
             
             if (players.size() >= 4) {
                 player.sendMessage(configManager.getMessage("table-full"));
@@ -484,7 +490,7 @@ public class BlackjackTable {
             }
             
             // Remove player's card displays
-            List<ItemDisplay> cardDisplays = playerCardDisplays.remove(player);
+            List<Display> cardDisplays = playerCardDisplays.remove(player);
             if (cardDisplays != null) {
                 cardDisplays.forEach(this::removeTrackedDisplay);
             }
@@ -1231,63 +1237,26 @@ public class BlackjackTable {
         return null;
     }
     
-    private Transformation createCardTransformation(boolean isDealer, int seatNumber) {
-        float xRotation = (float) (Math.PI / 2); // Lay flat on the table
-        float zRotation = cardRotation(isDealer, seatNumber);
-
-        return new Transformation(
-            new Vector3f(0.0f, 0.0f, 0.0f),
-            new AxisAngle4f(xRotation, 1.0f, 0.0f, 0.0f),
-            new Vector3f(0.35f, 0.35f, 0.35f),
-            new AxisAngle4f(zRotation, 0.0f, 0.0f, 1.0f)
-        );
+    private CardRenderer cardRenderer() {
+        return configManager.getCardStyle() == CardStyle.VANILLA
+                ? new TextCardRenderer(configManager)
+                : ITEM_MODEL_RENDERER;
     }
 
-    private float cardRotation(boolean isDealer, int seatNumber) {
-        if (isDealer) {
-            return 0.0f; // Facing players (+Z)
-        }
-        return switch (seatNumber) {
-            // Corner players face the table from the opposite direction, so
-            // their cards need the diagonal angle plus 180 degrees.
-            case 0 -> (float) Math.toRadians(225.0);
-            case 1, 2 -> (float) Math.PI;
-            case 3 -> (float) Math.toRadians(135.0);
-            default -> (float) Math.PI;
-        };
-    }
-    
-    private ItemDisplay createCardDisplay(Location loc, Card card, boolean isDealer, int seatNumber) {
-        World world = loc.getWorld();
+    private List<Display> createCardDisplays(Location loc, Card card, boolean isDealer, int seatNumber) {
+        CardRenderer renderer = cardRenderer();
         Location displayLoc = loc.clone();
+        displayLoc.setY(centerLoc.getY() + FELT_TOP_Y + renderer.feltClearance());
         displayLoc.setYaw(centerLoc.getYaw());
         displayLoc.setPitch(0.0f);
-        return world.spawn(displayLoc, ItemDisplay.class, display -> {
-            if (card != null) {
-                String cardIdentifier = card.getCardIdentifier();
-                ItemStack cardItem = new ItemStack(Material.CLOCK);
-                ItemMeta meta = cardItem.getItemMeta();
-                meta.setItemModel(new NamespacedKey("playing_cards", "card/" + cardIdentifier.toLowerCase()));
-                cardItem.setItemMeta(meta);
-                display.setItemStack(cardItem);
-            } else {
-                ItemStack cardBack = new ItemStack(Material.CLOCK);
-                ItemMeta meta = cardBack.getItemMeta();
-                meta.setItemModel(new NamespacedKey("playing_cards", "card/back"));
-                cardBack.setItemMeta(meta);
-                display.setItemStack(cardBack);
-            }
-
-            display.setBillboard(Display.Billboard.FIXED);
+        return renderer.spawn(displayLoc, card, isDealer, seatNumber, display -> {
             display.setPersistent(false);
             display.addScoreboardTag("blackjack-card");
             display.addScoreboardTag("blackjack-entity");
             display.addScoreboardTag(getTableDisplayTag());
-            Transformation transform = createCardTransformation(isDealer, seatNumber);
-            display.setTransformation(transform);
         });
     }
-    
+
     private String getCardIdentifier(Card card) {
         String suit = switch (card.getSuit()) {
             case "♠" -> "s";
@@ -1423,7 +1392,7 @@ public class BlackjackTable {
         return "blackjack-table:" + centerLoc.getWorld().getName() + ":" + centerLoc.getBlockX() + ":" + centerLoc.getBlockY() + ":" + centerLoc.getBlockZ();
     }
 
-    private void removeTrackedDisplay(ItemDisplay display) {
+    private void removeTrackedDisplay(Display display) {
         if (display != null && !display.isDead()) {
             display.remove();
         }
@@ -1487,9 +1456,9 @@ public class BlackjackTable {
         Integer seatNumber = playerSeats.get(player);
         if (seatNumber == null) return;
 
-        List<ItemDisplay> oldDisplays = playerCardDisplays.get(player);
+        List<Display> oldDisplays = playerCardDisplays.get(player);
         if (oldDisplays != null) {
-            for (ItemDisplay display : oldDisplays) {
+            for (Display display : oldDisplays) {
                 removeTrackedDisplay(display);
             }
             oldDisplays.clear();
@@ -1497,16 +1466,18 @@ public class BlackjackTable {
 
         playerCardDisplays.putIfAbsent(player, new ArrayList<>());
         Location baseLoc = getPlayerCardBaseLocation(seatNumber);
-        double startOffset = -((hand.size() - 1) * PLAYER_CARD_SPACING) / 2.0;
+        CardRenderer renderer = cardRenderer();
+        double spacing = renderer.cardSpacing();
+        double startOffset = -((hand.size() - 1) * spacing) / 2.0;
         // The card's local X axis is its short, side-to-side edge after it is
         // laid flat. Spread cards along that axis. The old corner-specific
         // offsets followed the card's long axis, so cards at seats 0 and 4
         // appeared stacked and skewed into one another.
-        double rotation = cardRotation(false, seatNumber);
+        double rotation = renderer.spreadAngle(false, seatNumber);
 
         for (int i = 0; i < hand.size(); i++) {
             Card card = hand.get(i);
-            double offset = startOffset + i * PLAYER_CARD_SPACING;
+            double offset = startOffset + i * spacing;
             org.bukkit.util.Vector localSpread = new org.bukkit.util.Vector(
                     offset * Math.cos(rotation), 0, offset * Math.sin(rotation));
             org.bukkit.util.Vector worldSpread = com.vortex.blackjack.util.GenericUtils.rotateOffset(
@@ -1514,8 +1485,7 @@ public class BlackjackTable {
             Location spawnLoc = baseLoc.clone().add(worldSpread);
             spawnLoc.setYaw(centerLoc.getYaw());
 
-            ItemDisplay display = createCardDisplay(spawnLoc, card, false, seatNumber);
-            playerCardDisplays.get(player).add(display);
+            playerCardDisplays.get(player).addAll(createCardDisplays(spawnLoc, card, false, seatNumber));
         }
 
         updatePlayerPrivateDisplay(player, hand);
@@ -1577,7 +1547,7 @@ public class BlackjackTable {
     }
 
     private void updateDealerDisplays() {
-        for (ItemDisplay display : dealerCardDisplays) {
+        for (Display display : dealerCardDisplays) {
             removeTrackedDisplay(display);
         }
         dealerCardDisplays.clear();
@@ -1593,19 +1563,21 @@ public class BlackjackTable {
             return;
         }
 
-        double cardSpacing = 0.30;
+        CardRenderer renderer = cardRenderer();
+        double cardSpacing = renderer.cardSpacing();
+        double spreadAngle = renderer.spreadAngle(true, 2);
         double startX = -((dealerHand.size() - 1) * cardSpacing) / 2.0;
 
         for (int i = 0; i < dealerHand.size(); i++) {
             Card card = dealerHand.get(i);
             Card displayCard = (gameInProgress && !settlingResults && i > 0) ? null : card;
             double localX = startX + (i * cardSpacing);
-            org.bukkit.util.Vector localOffset = new org.bukkit.util.Vector(localX, CARD_SURFACE_Y_OFFSET, -0.6);
+            org.bukkit.util.Vector localOffset = new org.bukkit.util.Vector(
+                    localX * Math.cos(spreadAngle), CARD_SURFACE_Y_OFFSET, -0.6 + localX * Math.sin(spreadAngle));
             org.bukkit.util.Vector rotOffset = com.vortex.blackjack.util.GenericUtils.rotateOffset(localOffset, centerLoc.getYaw());
             Location spawnLoc = centerLoc.clone().add(rotOffset);
             spawnLoc.setYaw(centerLoc.getYaw());
-            ItemDisplay display = createCardDisplay(spawnLoc, displayCard, true, 2);
-            dealerCardDisplays.add(display);
+            dealerCardDisplays.addAll(createCardDisplays(spawnLoc, displayCard, true, 2));
         }
 
         if (croupierNPC != null) {
@@ -1622,14 +1594,14 @@ public class BlackjackTable {
     private void clearAllDisplays() {
         purgeTrackedDisplays();
 
-        for (List<ItemDisplay> cardDisplays : playerCardDisplays.values()) {
+        for (List<Display> cardDisplays : playerCardDisplays.values()) {
             if (cardDisplays != null) {
                 cardDisplays.forEach(this::removeTrackedDisplay);
             }
         }
         playerCardDisplays.clear();
 
-        for (ItemDisplay display : dealerCardDisplays) {
+        for (Display display : dealerCardDisplays) {
             removeTrackedDisplay(display);
         }
         dealerCardDisplays.clear();

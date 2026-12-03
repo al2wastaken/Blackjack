@@ -41,8 +41,10 @@ Available on **[Modrinth](https://modrinth.com/plugin/blackjack-3d)** and **[Git
 - **Multiple Preset Skins:** Choose from `Classic Tuxedo`, `Lady Croupier`, `Mafia Dealer`, or `Casual` attire.
 - **Interactive Holographic Display:** Floating bill-boarded text display directly above the croupier showing real-time table rules, limits, and hand statuses.
 
-### 🃏 ItemDisplay 3D Card Engine
-- High-performance `ItemDisplay` cards placed flat onto the felt surface.
+### 🃏 3D Card Engine
+- Cards are placed flat onto the felt surface, in one of two styles (`display.card.style` in `config.yml`):
+  - `RESOURCEPACK`: `ItemDisplay` cards drawn with the `playing_cards` resource pack models.
+  - `VANILLA`: `TextDisplay` cards (a white card with a red or black rank and suit) that need no resource pack.
 - Accurate card spacing, rotations, and clean layout with no clipping.
 - Sound effects for dealing cards, winning, losing, natural blackjacks, and pushes.
 
