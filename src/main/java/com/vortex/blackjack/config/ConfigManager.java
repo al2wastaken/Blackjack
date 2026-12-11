@@ -214,7 +214,7 @@ public class ConfigManager {
     public com.vortex.blackjack.table.card.CardStyle getCardStyle() {
         return com.vortex.blackjack.table.card.CardStyle.fromString(
                 config.getString("display.card.style"),
-                com.vortex.blackjack.table.card.CardStyle.RESOURCEPACK);
+                com.vortex.blackjack.table.card.CardStyle.VANILLA);
     }
 
     public double getVanillaCardWidth() {

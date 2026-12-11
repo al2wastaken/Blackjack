@@ -21,7 +21,7 @@ class CardAndFeatureConfigTest {
     @Test
     void defaultsWhenNothingIsConfigured() {
         ConfigManager m = manager("");
-        assertEquals(CardStyle.RESOURCEPACK, m.getCardStyle());
+        assertEquals(CardStyle.VANILLA, m.getCardStyle());
         assertFalse(m.isHideOtherPlayersEnabled());
         assertFalse(m.isRequireEmptyHandsEnabled());
         assertEquals(32.0, m.getHideOtherPlayersRadius());
@@ -56,8 +56,8 @@ class CardAndFeatureConfigTest {
     }
 
     @Test
-    void invalidCardStyleFallsBackToResourcePack() {
-        assertEquals(CardStyle.RESOURCEPACK, manager("display: {card: {style: hologram}}").getCardStyle());
+    void invalidCardStyleFallsBackToVanilla() {
+        assertEquals(CardStyle.VANILLA, manager("display: {card: {style: hologram}}").getCardStyle());
     }
 
     @Test

@@ -42,7 +42,7 @@ Available on **[Modrinth](https://modrinth.com/plugin/blackjack-3d)** and **[Git
 - **Interactive Holographic Display:** Floating bill-boarded text display directly above the croupier showing real-time table rules, limits, and hand statuses.
 
 ### 🃏 3D Card Engine
-- Cards are placed flat onto the felt surface, in one of two styles (`display.card.style` in `config.yml`):
+- Cards are placed flat onto the felt surface, in one of two styles (`display.card.style` in `config.yml`, default `VANILLA`):
   - `RESOURCEPACK`: `ItemDisplay` cards drawn with the `playing_cards` resource pack models.
   - `VANILLA`: `TextDisplay` cards (a white card with a red or black rank and suit) that need no resource pack.
 - Accurate card spacing, rotations, and clean layout with no clipping.
@@ -80,9 +80,9 @@ Available on **[Modrinth](https://modrinth.com/plugin/blackjack-3d)** and **[Git
   - [PhysicalEconomy](https://github.com)
 
 ### Installation Steps
-1. Download the latest `Blackjack-3.1.jar` from **[Modrinth](https://modrinth.com/plugin/blackjack-3d)** or **[GitHub Releases](https://github.com/al2wastaken/Blackjack/releases)**.
+1. Download the latest `Blackjack-3.2.jar` from **[Modrinth](https://modrinth.com/plugin/blackjack-3d)** or **[GitHub Releases](https://github.com/al2wastaken/Blackjack/releases)**.
 2. Ensure **Vault** and **PacketEvents** are in your server's `plugins` folder.
-3. Place `Blackjack-3.1.jar` into the `plugins/` folder.
+3. Place `Blackjack-3.2.jar` into the `plugins/` folder.
 4. Restart your Minecraft server.
 5. Edit `plugins/Blackjack/config.yml` to customize settings, then run `/bj reload`.
 
@@ -337,7 +337,7 @@ cd Blackjack
 # Compile and package with Maven
 mvn clean package
 ```
-The compiled, shaded JAR will be created in `target/Blackjack-3.1.jar`.
+The compiled, shaded JAR will be created in `target/Blackjack-3.2.jar`.
 
 ---
 

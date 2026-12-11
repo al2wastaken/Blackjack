@@ -113,7 +113,7 @@ display:
   card:
     # RESOURCEPACK: ItemDisplay cards drawn with the playing_cards resource pack.
     # VANILLA: TextDisplay cards (white card, coloured rank and suit), no resource pack needed.
-    style: RESOURCEPACK
+    style: VANILLA
     vanilla:
       width: 0.28            # card size in blocks
       height: 0.39
