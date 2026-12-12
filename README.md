@@ -6,14 +6,17 @@
 [![Java](https://img.shields.io/badge/Java-21-E76F00?style=for-the-badge&logo=openjdk&logoColor=white)](https://openjdk.org)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 
-An immersive, physical **3D Blackjack Table** plugin for Minecraft servers. Create realistic casino tables in your world, allow players to sit on physical chairs, place Vault-backed bets, watch virtual croupiers deal physical cards in real time, and enjoy standard casino blackjack directly in vanilla Minecraft without client mods!
+An immersive, physical **3D Blackjack Table** plugin for Minecraft servers. Create realistic casino tables in your world, allow players to sit on physical chairs, place Vault-backed bets, watch virtual croupiers deal physical cards in real time, and enjoy standard casino blackjack directly in vanilla Minecraft without client mods. **No resource pack required:** cards are drawn with vanilla text displays out of the box.
 
 Available on **[Modrinth](https://modrinth.com/plugin/blackjack-3d)** and **[GitHub Releases](https://github.com/al2wastaken/Blackjack/releases)**.
+
+![Blackjack table with croupier](https://raw.githubusercontent.com/al2wastaken/Blackjack/main/docs/screenshots/table.jpg)
 
 ---
 
 ## 📑 Table of Contents
 
+- [📸 Screenshots](#-screenshots)
 - [✨ Features](#-features)
 - [📥 Installation & Requirements](#-installation--requirements)
 - [🎮 How to Play](#-how-to-play)
@@ -25,6 +28,17 @@ Available on **[Modrinth](https://modrinth.com/plugin/blackjack-3d)** and **[Git
 - [🌐 Multi-Language (i18n)](#-multi-language-i18n)
 - [🔨 Building from Source](#-building-from-source)
 - [📜 Credits & License](#-credits--license)
+
+---
+
+## 📸 Screenshots
+
+| | |
+|---|---|
+| ![Playing a hand](https://raw.githubusercontent.com/al2wastaken/Blackjack/main/docs/screenshots/playing.jpg) | ![Dealer busts](https://raw.githubusercontent.com/al2wastaken/Blackjack/main/docs/screenshots/dealer-bust.jpg) |
+| ![Player busts](https://raw.githubusercontent.com/al2wastaken/Blackjack/main/docs/screenshots/player-bust.jpg) | ![First card dealt](https://raw.githubusercontent.com/al2wastaken/Blackjack/main/docs/screenshots/first-card.jpg) |
+
+*All screenshots use the default `VANILLA` card style, with no resource pack installed.*
 
 ---
 
@@ -41,10 +55,10 @@ Available on **[Modrinth](https://modrinth.com/plugin/blackjack-3d)** and **[Git
 - **Multiple Preset Skins:** Choose from `Classic Tuxedo`, `Lady Croupier`, `Mafia Dealer`, or `Casual` attire.
 - **Interactive Holographic Display:** Floating bill-boarded text display directly above the croupier showing real-time table rules, limits, and hand statuses.
 
-### 🃏 3D Card Engine
-- Cards are placed flat onto the felt surface, in one of two styles (`display.card.style` in `config.yml`, default `VANILLA`):
-  - `RESOURCEPACK`: `ItemDisplay` cards drawn with the `playing_cards` resource pack models.
-  - `VANILLA`: `TextDisplay` cards (a white card with a red or black rank and suit) that need no resource pack.
+### 🃏 3D Card Engine (No Resource Pack Required)
+- Cards are placed flat onto the felt surface, in one of two styles (`display.card.style` in `config.yml`):
+  - `VANILLA` (default): `TextDisplay` cards (a white card with a red or black rank and suit). Works out of the box, **no resource pack needed**.
+  - `RESOURCEPACK` (optional): `ItemDisplay` cards with textured models from the [Playing Cards](https://modrinth.com/resourcepack/bjplayingcards) resource pack. Only use this style if your players have the pack installed.
 - Accurate card spacing, rotations, and clean layout with no clipping.
 - Sound effects for dealing cards, winning, losing, natural blackjacks, and pushes.
 
@@ -78,6 +92,7 @@ Available on **[Modrinth](https://modrinth.com/plugin/blackjack-3d)** and **[Git
 - **Optional Dependencies:**
   - [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) (for scoreboards, tablists, and custom chats)
   - [PhysicalEconomy](https://github.com)
+- **Resource Pack:** Not required. The [Playing Cards](https://modrinth.com/resourcepack/bjplayingcards) pack is optional and only needed for `display.card.style: RESOURCEPACK`.
 
 ### Installation Steps
 1. Download the latest `Blackjack-3.2.jar` from **[Modrinth](https://modrinth.com/plugin/blackjack-3d)** or **[GitHub Releases](https://github.com/al2wastaken/Blackjack/releases)**.
